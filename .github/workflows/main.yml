@@ -1,0 +1,46 @@
+
+name: Gerar APK Arena FPS
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'arena-fps-android.zip'
+      - '.github/workflows/main.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Extrair projeto Android
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip
+          mkdir android-project
+          unzip -q arena-fps-android.zip -d android-project
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Compilar APK
+        run: |
+          cd android-project
+          gradle assembleDebug
+
+      - name: Salvar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arena-FPS-APK
+          path: android-project/app/build/outputs/apk/debug/*.apk
